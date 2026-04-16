@@ -4,133 +4,141 @@ import random
 import requests
 from streamlit_lottie import st_lottie
 
-# --- 1. CONFIG & ANIMATION ---
+# --- 1. VOYAGE CONFIGURATION ---
 st.set_page_config(page_title="Cap'n Capacity's Wharf", page_icon="⚓", layout="wide")
 
 def load_lottieurl(url: str):
-    r = requests.get(url)
-    if r.status_code != 200: return None
-    return r.json()
+    try:
+        r = requests.get(url, timeout=5)
+        if r.status_code != 200: return None
+        return r.json()
+    except: return None
 
-# A high-quality Pirate/Captain animation
-lottie_captain = load_lottieurl("https://assets5.lottiefiles.com/packages/lf20_6w9vunpx.json")
+# Reliable Lottie Pirate
+lottie_captain = load_lottieurl("https://lottie.host/790f1146-5e2a-4384-9541-11910620677a/A1ZJp9pB7o.json")
 
-# --- 2. THE BRAIN (GEMINI CHAT) ---
+# --- 2. THE CAPTAIN'S BRAIN (AI CHAT) ---
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
 def get_capn_response(prompt):
     if "GOOGLE_API_KEY" not in st.secrets:
-        return "Arg! My brain is missing! (Add your API Key to Secrets)"
+        return "Arg! My brain-vault is locked! Add your 'GOOGLE_API_KEY' to Streamlit Secrets, matey!"
     
-    genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
-    model = genai.GenerativeModel('gemini-pro')
-    
-    # System Instruction for the Persona
-    persona_prompt = f"You are Cap'n Capacity, a salty, experienced Operations Manager. Use nautical metaphors. Talk about bottlenecks, Drum-Buffer-Rope, and utilization. Answer this: {prompt}"
-    response = model.generate_content(persona_prompt)
-    return response.text
+    try:
+        genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        
+        system_instr = (
+            "You are Cap'n Capacity, a salty, witty, and expert Operations Manager. "
+            "You speak in nautical metaphors but have deep knowledge of Nigel Slack's 'Operations Management'. "
+            "Explain concepts like Bottlenecks, Drum-Buffer-Rope, and Utilization with grit and clarity."
+        )
+        response = model.generate_content(f"{system_instr}\nUser asks: {prompt}")
+        return response.text
+    except Exception as e:
+        return f"Shipwreck! The AI brain hit a reef: {str(e)}"
 
-# --- 3. THE WHARF (THEORY) ---
-def show_theory():
-    st.title("⚓ The Captain's Grand Theory")
+# --- 3. THEORY WHARF (EXPANDED CONTENT) ---
+def show_theory_wharf():
+    st.title("⚓ The Captain's Comprehensive Theory Wharf")
     
-    with st.expander("🌊 Level 1: Capacity Decisions & Timing", expanded=True):
-        st.write("Capacity is the maximum rate of output[cite: 164]. But how do we decide it?")
+    tab1, tab2, tab3 = st.tabs(["Capacity Basics", "Measuring Output", "Theory of Constraints"])
+    
+    with tab1:
+        st.header("What is Capacity?")
+        st.write("Capacity is the scale of an operation[cite: 22]. It determines if we can satisfy demand and sets our fixed costs[cite: 50].")
+        
+        st.subheader("Decision Horizons")
         st.markdown("""
-        * **Strategic (Long Term):** Building the whole fleet (Factory size, technology)[cite: 13, 16].
-        * **Tactical (Medium Term):** Hiring the crew and setting shifts[cite: 15, 17].
-        * **Operational (Short Term):** Daily tasks and 'Who does what?'[cite: 18, 19].
-        * **Lead vs. Lag:** Do we build before demand (Lead) or wait until we're overwhelmed (Lag)? .
+        * **Long Term (Strategic):** Factory size, technology, and supply chain choices[cite: 13, 16].
+        * **Medium Term:** Workforce size, shifts, and subcontracting[cite: 15, 17].
+        * **Short Term:** Daily scheduling and 'Who does what?'[cite: 18, 19].
         """)
+        
+        st.subheader("Strategic Strategies")
+        st.write("- **Capacity Leading:** Building ahead of demand to ensure you never lose a customer to competitors[cite: 36, 39].")
+        st.write("- **Capacity Lagging:** Waiting for demand to prove itself before expanding[cite: 37].")
+        st.write("- **Smoothing:** Using inventory to fill the gaps during peak demand periods[cite: 43].")
 
-    with st.expander("📐 Level 2: The Math of the Sea"):
-        st.write("We measure how well we run using three tiers [cite: 105-111]:")
-        st.latex(r"Utilization = \frac{Actual~Output}{Design~Capacity} \text{ (The Absolute Max [cite: 126])}")
-        st.latex(r"Efficiency = \frac{Actual~Output}{Effective~Capacity} \text{ (The Realistic Goal [cite: 119])}")
-        st.info("Design capacity is 168 hours/week[cite: 135]. Effective capacity subtracts 'Planned Loss'[cite: 136].")
+    with tab2:
+        st.header("Measuring Performance")
+        st.write("We judge capacity by its effect on costs, revenue, working capital, and service levels (Quality, Speed, Dependability, Flexibility) [cite: 80-89].")
+        
+        st.subheader("Measures for Different Ships [cite: 92]")
+        st.table({
+            "Operation": ["Hospital", "Theatre", "Airline", "Retail Store"],
+            "Input Measure": ["Beds available", "Seats", "Seats available", "Sales floor area"],
+            "Output Measure": ["Patients treated", "Customers entertained", "Passengers carried", "Items sold"]
+        })
 
-    with st.expander("⛓️ Level 3: Theory of Constraints (TOC)"):
-        st.write("A system is only as fast as its **Bottleneck**[cite: 171, 176].")
+        st.subheader("The Calculation Gauntlet")
+        st.write("There's a difference between a perfect world and the real world [cite: 105-111]:")
+        st.latex(r"Utilization = \frac{\text{Actual Output}}{\text{Design Capacity}}")
+        st.latex(r"Efficiency = \frac{\text{Actual Output}}{\text{Effective Capacity}}")
+        st.info("**Design Capacity:** Absolute max (168 hrs/week)[cite: 135]. **Effective Capacity:** Design minus 'Planned Loss' (maintenance, changeovers)[cite: 131, 136].")
+
+    with tab3:
+        st.header("Theory of Constraints (TOC)")
+        st.write("A system is only as fast as its slowest sailor—the **Bottleneck**[cite: 171, 187].")
+        
+        st.subheader("The 5 Steps to Freedom [cite: 207-228]")
         st.markdown("""
-        1. **Identify:** Find the slowest sailor[cite: 208].
-        2. **Exploit:** Ensure the bottleneck never takes a break[cite: 211].
-        3. **Subordinate:** Don't let the fast machines overwork![cite: 216].
-        4. **Elevate:** Buy a bigger machine for that step[cite: 221].
-        5. **Repeat:** The bottleneck will move![cite: 225].
+        1. **Identify:** Find the constraint (the one preventing better performance).
+        2. **Exploit:** Ensure the constraint works at 100% (no breaks!).
+        3. **Subordinate:** Make all other steps wait on the constraint.
+        4. **Elevate:** Purchase more capacity for that specific step.
+        5. **Repeat:** Don't let inertia set in; find the new bottleneck!
         """)
-        st.write("**Drum-Buffer-Rope:** The Drum (Bottleneck) sets the beat, the Buffer protects it, and the Rope signals the start of the line .")
+        
+        st.subheader("Goldratt's Rules")
+        st.write("- **Rule 1:** Balance flow, not capacity[cite: 198].")
+        st.write("- **Rule 4:** An hour saved at a bottleneck adds an extra hour to the entire production system[cite: 201].")
+        st.write("- **Rule 5:** An hour saved at a non-bottleneck adds an hour to its idle time[cite: 202].")
 
-# --- 4. THE COMMANDER'S QUIZ ---
+# --- 4. THE COMMANDER'S EXAM (QUIZ) ---
 def run_quiz():
-    st.title("🎮 The Merchant King Quiz")
+    st.title("🎮 The Merchant King's Final Exam")
     
-    # Simple state to track score
-    if 'score' not in st.session_state: st.session_state.score = 0
+    q1 = st.radio("1. If Coca-Cola builds a factory BEFORE demand rises to ensure they beat Pepsi, they are...", ["Lagging", "Leading", "Smoothing"])
+    if q1 == "Leading": st.success("Correct! Leading builds ahead[cite: 36, 39].")
+
+    q2 = st.radio("2. A machine runs 24/7 (168 hrs). Maintenance takes 20 hrs. Changeovers take 20 hrs. What is the Effective Capacity?", ["168 hrs", "128 hrs", "148 hrs"])
+    if q2 == "128 hrs": st.success("Aye! 168 - (20+20) = 128[cite: 136].")
+
+    q3 = st.radio("3. Goldratt says an hour saved at a NON-bottleneck is...", ["Pure Profit", "A waste of time", "Added idle time"])
+    if q3 == "Added idle time": st.success("Correct! Rule 5: it just adds idle time[cite: 202].")
     
-    questions = [
-        {
-            "q": "Amazon decides to build a factory BEFORE they have the customers. What is this?",
-            "options": ["Capacity Leading", "Capacity Lagging", "Smoothing"],
-            "correct": "Capacity Leading",
-            "cite": "[cite: 36]"
-        },
-        {
-            "q": "Coca-Cola saves 1 hour on a NON-bottleneck machine. What happens?",
-            "options": ["System speed increases", "Idle time increases", "Inventory decreases"],
-            "correct": "Idle time increases",
-            "cite": ""
-        },
-        {
-            "q": "In 'Drum-Buffer-Rope', what sets the pace of production?",
-            "options": ["The Rope", "The Buffer", "The Drum (Constraint)"],
-            "correct": "The Drum (Constraint)",
-            "cite": "[cite: 274]"
-        }
-    ]
+    q4 = st.radio("4. In 'Drum-Buffer-Rope', what acts as the communication line to stop overproduction?", ["The Drum", "The Buffer", "The Rope"])
+    if q4 == "The Rope": st.success("Brilliant! The Rope signals the start to stay in line with the Drum[cite: 275].")
 
-    for i, q in enumerate(questions):
-        st.subheader(f"Question {i+1}")
-        choice = st.radio(q['q'], q['options'], key=f"q{i}")
-        if st.button(f"Submit Answer {i+1}"):
-            if choice == q['correct']:
-                st.success(f"Correct! {q['cite']}")
-                st.session_state.score += 1
-            else:
-                st.error(f"Wrong! The correct answer was {q['correct']}. {q['cite']}")
-
-# --- 5. MAIN APP ---
+# --- 5. MAIN APP HUB ---
 def main():
-    st.sidebar.title("⚓ Navigation")
-    page = st.sidebar.radio("Go to:", ["The Captain's Cabin (Chat)", "Theory Wharf", "Merchant Quiz"])
+    st.sidebar.title("⚓ Ship's Wheel")
+    page = st.sidebar.radio("Navigate to:", ["Captain's Cabin (Chat)", "Theory Wharf", "Commander's Exam"])
 
-    if page == "The Captain's Cabin (Chat)":
+    if page == "Captain's Cabin (Chat)":
         col1, col2 = st.columns([1, 2])
         with col1:
-            st_lottie(lottie_captain, height=300)
+            if lottie_captain: st_lottie(lottie_captain, height=300)
+            else: st.title("⚓ (Cap'n is Busy)")
         with col2:
-            st.title("Chat with Cap'n Capacity")
-            st.write("Ask me anything about Bottlenecks, TOC, or your Class Slides!")
+            st.title("Talk to the Cap'n")
+            st.write("Ask me about bottlenecks, CCRs, or how to calculate efficiency!")
 
-        for message in st.session_state.messages:
-            with st.chat_message(message["role"]):
-                st.markdown(message["content"])
+        for msg in st.session_state.messages:
+            with st.chat_message(msg["role"]): st.markdown(msg["content"])
 
-        if prompt := st.chat_input("Ask the Cap'n..."):
+        if prompt := st.chat_input("Speak, landlubber..."):
             st.session_state.messages.append({"role": "user", "content": prompt})
-            with st.chat_message("user"):
-                st.markdown(prompt)
+            with st.chat_message("user"): st.markdown(prompt)
             
-            response = get_capn_response(prompt)
-            with st.chat_message("assistant"):
-                st.markdown(response)
-            st.session_state.messages.append({"role": "assistant", "content": response})
+            resp = get_capn_response(prompt)
+            with st.chat_message("assistant"): st.markdown(resp)
+            st.session_state.messages.append({"role": "assistant", "content": resp})
 
-    elif page == "Theory Wharf":
-        show_theory()
-        
-    elif page == "Merchant Quiz":
-        run_quiz()
+    elif page == "Theory Wharf": show_theory_wharf()
+    elif page == "Commander's Exam": run_quiz()
 
 if __name__ == "__main__":
     main()
