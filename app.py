@@ -16,14 +16,14 @@ st.markdown("""
 # --- 2. THE CHARACTER (CAP'N CAPACITY) ---
 def capn_explains(topic):
     if topic == "Intro":
-        st.markdown('<div class="capn-box">', unsafe_allow_index=True)
+        st.markdown('<div class="capn-box">', unsafe_allow_html=True)
         st.write("⚓ **Cap'n Capacity says:** 'Ahoy! Capacity is just how much stuff a place can hold or make!'")
         st.write("'Think of a cookie jar. If it fits 100 cookies, that's its **Design Capacity**!'")
-        st.markdown('</div>', unsafe_allow_index=True)
+        st.markdown('</div>', unsafe_allow_html=True)
     elif topic == "TOC":
-        st.markdown('<div class="capn-box">', unsafe_allow_index=True)
+        st.markdown('<div class="capn-box">', unsafe_allow_html=True)
         st.write("⚓ **Cap'n Capacity says:** 'A bottleneck is like a skinny neck on a bottle of soda. It doesn't matter how big the bottle is, the soda only comes out as fast as that skinny neck lets it!'")
-        st.markdown('</div>', unsafe_allow_index=True)
+        st.markdown('</div>', unsafe_allow_html=True)
 
 # --- 3. THE KNOWLEDGE (CITING YOUR CLASS CONTENT) ---
 def show_theory():
