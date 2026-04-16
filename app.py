@@ -11,7 +11,7 @@ st.markdown("""
     .grandma-text { font-size: 24px !important; font-weight: bold; color: #2E4053; }
     .capn-box { background-color: #D6EAF8; padding: 20px; border-radius: 15px; border: 2px solid #3498DB; }
     </style>
-    """, unsafe_allow_index=True)
+    """, unsafe_allow_html=True)  # <-- Change this part right here!
 
 # --- 2. THE CHARACTER (CAP'N CAPACITY) ---
 def capn_explains(topic):
